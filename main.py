@@ -3,8 +3,8 @@ import logging
 
 from aiogram import Bot, Dispatcher
 from config.config import Config, load_config
-from handlers.other import other_router
 from handlers.user import user_router
+from handlers.other import other_router
 from middlewares.inner import (
     FirstInnerMiddleware,
     SecondInnerMiddleware,
@@ -38,6 +38,13 @@ async def main() -> None:
     # Регистрируем роутеры в диспетчере
     dp.include_router(user_router)
     dp.include_router(other_router)
+
+    dp.update.outer_middleware(FirstOuterMiddleware())
+    user_router.callback_query.outer_middleware(SecondOuterMiddleware())
+    other_router.message.outer_middleware(ThirdOuterMiddleware())
+    user_router.message.middleware(FirstInnerMiddleware())
+    user_router.callback_query.middleware(SecondInnerMiddleware())
+    other_router.message.middleware(ThirdInnerMiddleware())
 
     # Здесь будем регистрировать миддлвари
     # ...
